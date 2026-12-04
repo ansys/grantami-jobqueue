@@ -35,7 +35,7 @@ from ansys.openapi.common import (
     UndefinedObjectWarning,
     generate_user_agent,
 )
-import requests  # type: ignore[import-untyped]
+import requests
 
 from ._logger import logger
 from ._models import AsyncJob, JobQueueProcessingConfiguration, JobRequest, JobStatus, JobType
