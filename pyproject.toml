@@ -30,7 +30,7 @@ classifiers = [
 requires-python = ">=3.12"
 dependencies = [
     "ansys-openapi-common>=2.0.0,<3.0.0",
-    "ansys-grantami-serverapi-openapi>=5.1,<7.0",
+    "ansys-grantami-serverapi-openapi>=5.1,<8.0",
 ]
 
 [project.urls]
@@ -41,6 +41,9 @@ documentation = "https://jobqueue.grantami.docs.pyansys.com"
 name = "private-pypi"
 url = "https://pkgs.dev.azure.com/pyansys/_packaging/pyansys/pypi/simple/"
 explicit = true
+
+[tool.uv.sources]
+ansys-grantami-serverapi-openapi = { index = "private-pypi" }
 
 [dependency-groups]
 dev = [
