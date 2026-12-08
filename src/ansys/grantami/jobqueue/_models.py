@@ -478,7 +478,7 @@ class JobRequest(ABC):
         """
         job_parameters = self._render_job_parameters()
         job_request = models.GsaCreateJobRequest(
-            type=self._job_type.value,
+            type_=self._job_type.value,
             name=self.name,
             description=self.description,
             scheduled_execution_date=self.scheduled_execution_date,
@@ -1061,7 +1061,7 @@ class AsyncJob:
             :meth:`~JobQueueApiClient.create_job_and_wait` methods should be used instead, which
             will return correctly-instantiated :class:`~AsyncJob` objects.
         """
-        job_type = cls._get_property(job_obj, name="type", required=True)
+        job_type = cls._get_property(job_obj, name="type_", required=True)
         job_class = cls._registry.get(job_type, AsyncJob)
         job = job_class(job_obj, job_queue_api)
         return job
@@ -1097,11 +1097,11 @@ class AsyncJob:
         job_obj : models.GsaJob
             Job object to get from the server.
         """
-        self._id = self._get_property(job_obj, name="id", required=True)
+        self._id = self._get_property(job_obj, name="id_", required=True)
         self._name = self._get_property(job_obj, name="name", required=True)
         self._description = self._get_property(job_obj, name="description")
         self._status = self._get_property(job_obj, name="status", required=True)
-        self._type = self._get_property(job_obj, name="type", required=True)
+        self._type = self._get_property(job_obj, name="type_", required=True)
         self._position = self._get_property(job_obj, name="position")
         self._submitter_name = self._get_property(job_obj, name="submitter_name", required=True)
         self._submission_date = self._get_property(job_obj, name="submission_date", required=True)
@@ -1141,7 +1141,7 @@ class AsyncJob:
         if not required:
             return value if value not in [None, Unset] else None
         elif not value:
-            raise ValueError(f'Job with ID: "{job_obj.id}" has no required field "{name}".')
+            raise ValueError(f'Job with ID: "{job_obj.id_}" has no required field "{name}".')
         return value
 
     def __repr__(self) -> str:
@@ -1200,7 +1200,7 @@ class AsyncJob:
         patch_req = models.GsaUpdateJobRequest(
             name=value,
         )
-        patch_resp = self._job_queue_api.update_job(id=self.id, body=patch_req)
+        patch_resp = self._job_queue_api.update_job(id_=self.id, body=patch_req)
         assert patch_resp
         self._name = self._get_property(patch_resp, name="name", required=True)
 
@@ -1237,7 +1237,7 @@ class AsyncJob:
         patch_req = models.GsaUpdateJobRequest(
             description=value,
         )
-        patch_resp = self._job_queue_api.update_job(id=self.id, body=patch_req)
+        patch_resp = self._job_queue_api.update_job(id_=self.id, body=patch_req)
         assert patch_resp
         self._description = self._get_property(patch_resp, name="description")
 
@@ -1295,7 +1295,7 @@ class AsyncJob:
 
         To use this method, you must have ``MI_ADMIN`` permission.
         """
-        self._job_queue_api.move_to_top(id=self.id)
+        self._job_queue_api.move_to_top(id_=self.id)
         self.update()
 
     @property
@@ -1375,7 +1375,7 @@ class AsyncJob:
         patch_req = models.GsaUpdateJobRequest(
             scheduled_execution_date=value,
         )
-        patch_resp = self._job_queue_api.update_job(id=self.id, body=patch_req)
+        patch_resp = self._job_queue_api.update_job(id_=self.id, body=patch_req)
         assert patch_resp
         self._scheduled_exec_datetime = (
             patch_resp.scheduled_execution_date if patch_resp.scheduled_execution_date else None
@@ -1493,7 +1493,7 @@ class AsyncJob:
         if remote_file_name not in self.output_file_names:
             raise KeyError(f"File with name {remote_file_name} does not exist for this job")
         downloaded_file_path = self._job_queue_api.get_job_output_file(
-            id=self.id, file_name=remote_file_name
+            id_=self.id, file_name=remote_file_name
         )
         if not downloaded_file_path:
             return
@@ -1543,7 +1543,7 @@ class AsyncJob:
         if remote_file_name not in self.output_file_names:
             raise KeyError(f"File with name {remote_file_name} does not exist for this job")
         local_file_name = self._job_queue_api.get_job_output_file(
-            id=self.id, file_name=remote_file_name
+            id_=self.id, file_name=remote_file_name
         )
         assert local_file_name
         with open(local_file_name, "rb") as f:
@@ -1562,7 +1562,7 @@ class AsyncJob:
             raise ValueError("Job has been deleted from the job queue.")
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", UndefinedObjectWarning)
-            job_obj = self._job_queue_api.get_job(id=self.id)
+            job_obj = self._job_queue_api.get_job(id_=self.id)
         assert job_obj
         self._update_job(job_obj)
 

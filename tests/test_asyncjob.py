@@ -39,11 +39,11 @@ JOB_ID = str(uuid.uuid4())
 @pytest.fixture
 def job_model(now, tomorrow):
     mock_job_obj = Mock(spec_set=models.GsaJob())
-    mock_job_obj.id = JOB_ID
+    mock_job_obj.id_ = JOB_ID
     mock_job_obj.name = "Mock Job"
     mock_job_obj.description = "Mock description"
     mock_job_obj.status = models.GsaJobStatus.PENDING
-    mock_job_obj.type = "ExcelImportJob"
+    mock_job_obj.type_ = "ExcelImportJob"
     mock_job_obj.position = 1
     mock_job_obj.submitter_name = "User_1"
     mock_job_obj.submission_date = now
@@ -81,7 +81,7 @@ class TestUpdateAsyncJob:
         call_kwargs = call_args[1]
 
         # id kwarg is always required
-        assert call_kwargs["id"] == JOB_ID
+        assert call_kwargs["id_"] == JOB_ID
 
         # body kwarg contains the appropriate patch information
         patch_obj = call_kwargs["body"]
@@ -126,13 +126,13 @@ class TestUpdateAsyncJob:
     @pytest.mark.parametrize(
         "name, value, expected_value, property_name",
         [
-            ("id", "New ID", None, None),
+            ("id_", "New ID", None, "id"),
             ("name", "New Name", None, None),
             ("description", "New Description", None, None),
             ("description", None, None, None),
             ("description", Unset, None, None),
             ("status", models.GsaJobStatus.FAILED, JobStatus["Failed"], None),
-            ("type", "TextImportJob", JobType.TextImportJob, None),
+            ("type_", "TextImportJob", JobType.TextImportJob, "type"),
             ("position", 51, None, None),
             ("position", None, None, None),
             ("position", Unset, None, None),
@@ -191,10 +191,10 @@ class TestUpdateAsyncJob:
     @pytest.mark.parametrize(
         "name",
         [
-            "id",
+            "id_",
             "name",
             "status",
-            "type",
+            "type_",
             "submitter_name",
             "submission_date",
             "submitter_roles",
@@ -203,7 +203,7 @@ class TestUpdateAsyncJob:
     @pytest.mark.parametrize("value", [None, Unset])
     def test_empty_required_fields_raise_exception(self, asyncjob, job_model, name, value):
         job_model.__setattr__(name, value)
-        message_id = JOB_ID if name != "id" else value
+        message_id = JOB_ID if name != "id_" else value
         with pytest.raises(ValueError, match=f'"{message_id}".*no required field "{name}"'):
             asyncjob._update_job(job_model)
 
@@ -256,7 +256,7 @@ def test_job_with_no_output(job_model, job_specific_outputs):
 
 
 def test_create_job_maps_excel_import_dry_run_to_import_job(job_model):
-    job_model.type = "ExcelImportDryRunJob"
+    job_model.type_ = "ExcelImportDryRunJob"
     job = AsyncJob.create_job(job_model, api.JobQueueApi(Mock()))
     assert isinstance(job, ImportJob)
     assert job.type == JobType.ExcelValidateJob

@@ -105,16 +105,16 @@ def search_for_records_by_name(client: ApiClient, name: str) -> List[Tuple[str, 
         time.sleep(DATABASE_CACHE_SLEEP)
 
     search_criterion = models.GsaBooleanCriterion(
-        any=[
+        any_=[
             models.GsaRecordPropertyCriterion(
-                _property=models.GsaSearchableRecordProperty.RECORDNAME,
+                property_=models.GsaSearchableRecordProperty.RECORDNAME,
                 inner_criterion=models.GsaShortTextDatumCriterion(
                     value=name,
                     text_match_behavior=models.GsaTextMatchBehavior.EXACTMATCHCASEINSENSITIVE,
                 ),
             ),
             models.GsaRecordPropertyCriterion(
-                _property=models.GsaSearchableRecordProperty.TREENAME,
+                property_=models.GsaSearchableRecordProperty.TREENAME,
                 inner_criterion=models.GsaShortTextDatumCriterion(
                     value=name,
                     text_match_behavior=models.GsaTextMatchBehavior.EXACTMATCHCASEINSENSITIVE,

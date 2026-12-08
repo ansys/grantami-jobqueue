@@ -264,7 +264,7 @@ class JobQueueApiClient(ApiClient):
         self._update_job_list_from_resp(job_resp=job_list)
         if not filtered_job_resp.results:
             return []
-        filtered_ids = [job.id for job in filtered_job_resp.results]
+        filtered_ids = [job.id_ for job in filtered_job_resp.results]
         return [job for id_, job in self._jobs.items() if id_ in filtered_ids]
 
     def get_job_by_id(self, job_id: str) -> "AsyncJob":
@@ -293,7 +293,7 @@ class JobQueueApiClient(ApiClient):
             List of jobs to delete from the server.
         """
         for job in jobs:
-            self.job_queue_api.delete_job(id=job.id)
+            self.job_queue_api.delete_job(id_=job.id)
             self._jobs.pop(job.id, None)
             job._is_deleted = True
         self._refetch_jobs()
@@ -321,13 +321,13 @@ class JobQueueApiClient(ApiClient):
             Whether to remove jobs from the internal list that are not in
             the ``job_resp`` list.
         """
-        remote_ids = [remote_job.id for remote_job in job_resp]
+        remote_ids = [remote_job.id_ for remote_job in job_resp]
         if flush_jobs:
             for job_id in self._jobs:
                 if job_id not in remote_ids:
                     self._jobs.pop(job_id)
         for job_obj in job_resp:
-            job_id = cast(str, job_obj.id)
+            job_id = cast(str, job_obj.id_)
             if job_id not in self._jobs:
                 self._jobs[job_id] = AsyncJob.create_job(job_obj, self.job_queue_api)
             else:
@@ -399,7 +399,7 @@ class JobQueueApiClient(ApiClient):
 
         job_response = self.job_queue_api.create_job(body=job_request._get_job_for_submission())
         self._update_job_list_from_resp([job_response])
-        return self._jobs[cast(str, job_response.id)]
+        return self._jobs[cast(str, job_response.id_)]
 
 
 class Connection(ApiClientFactory):
