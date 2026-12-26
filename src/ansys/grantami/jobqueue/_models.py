@@ -404,7 +404,9 @@ class JobRequest(ABC):
             try:
                 scheduled_execution_date = datetime.datetime.fromisoformat(scheduled_execution_date)
             except ValueError as exc:
-                raise ValueError("scheduled_execution_date must be a valid ISO 8601 date or datetime.") from exc
+                raise ValueError(
+                    "scheduled_execution_date must be a valid ISO 8601 date or datetime."
+                ) from exc
         self.scheduled_execution_date = scheduled_execution_date
         self._files: List[_JobFile] = []
         if template_file:
