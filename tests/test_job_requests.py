@@ -259,3 +259,25 @@ path_error = pytest.raises(
 def test_virtual_path_validation(virtual_path, expectation):
     with expectation:
         JobFile._validate_virtual_path(virtual_path)
+
+
+@pytest.mark.parametrize(
+    "request_class, field",
+    [
+        (ExcelImportJobRequest, "data_files"),
+        (ExcelImportJobRequest, "combined_files"),
+        (ExcelImportJobRequest, "attachment_files"),
+        (ExcelValidateJobRequest, "data_files"),
+        (TextImportJobRequest, "data_files"),
+        (TextImportJobRequest, "attachment_files"),
+    ],
+)
+@pytest.mark.parametrize("path", ["data.xlsx", "abc", ""])
+def test_single_string_in_file_list(request_class, field, path):
+    with pytest.raises(TypeError, match=field):
+        request_class(name="Import", description=None, **{field: path})
+
+
+def test_import_accepts_single_path_in_list():
+    job = ExcelImportJobRequest(name="Import", description=None, combined_files=["book.xlsx"])
+    assert [file.path for file in job._files] == [Path("book.xlsx")]
