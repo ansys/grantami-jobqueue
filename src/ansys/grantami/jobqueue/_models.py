@@ -421,6 +421,11 @@ class JobRequest(ABC):
         for file_type, file_list in file_struct.items():
             if file_list is None:
                 continue
+            if isinstance(file_list, str):
+                raise TypeError(
+                    f"{file_type.value.lower()}_files expects a list of files, not a string. "
+                    "Wrap a single path in a list."
+                )
             for file in file_list:
                 self._add_file(file, file_type)
 
