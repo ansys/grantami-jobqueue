@@ -77,7 +77,6 @@ jobs:
       - uses: ansys/actions/doc-style@0d6b85c113763118d54066303e7fb187249b582a  # v11.2.2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          vale-version: "2.29.6"
 
   doc-build:
     name: Documentation Build (mock examples)
