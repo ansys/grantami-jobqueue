@@ -21,6 +21,7 @@
 # SOFTWARE.
 
 from contextlib import nullcontext as does_not_raise
+import datetime
 from pathlib import Path
 import sys
 
@@ -131,6 +132,36 @@ def test_text_invalid_files_raise_exception(data, template, attachment):
             template_file=template,
             attachment_files=attachment,
         )
+
+
+@pytest.mark.parametrize("value", ["2024-1-0", "2024-1", "2024", "2024-02-30", ""])
+def test_invalid_scheduled_execution_date(value):
+    with pytest.raises(ValueError, match="scheduled_execution_date"):
+        ExcelImportJobRequest(
+            name="ScheduledImportTest",
+            description=None,
+            combined_files=[EXCEL_IMPORT_COMBINED_FILE],
+            scheduled_execution_date=value,
+        )
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [
+        ("2024-02-29", datetime.datetime(2024, 2, 29)),
+        ("2024-02-29T12:30:00", datetime.datetime(2024, 2, 29, 12, 30)),
+        (datetime.datetime(2024, 2, 29), datetime.datetime(2024, 2, 29)),
+        (None, None),
+    ],
+)
+def test_valid_scheduled_execution_date(value, expected):
+    job_request = ExcelImportJobRequest(
+        name="ScheduledImportTest",
+        description=None,
+        combined_files=[EXCEL_IMPORT_COMBINED_FILE],
+        scheduled_execution_date=value,
+    )
+    assert job_request.scheduled_execution_date == expected
 
 
 def test_excel_import_dry_run_job_type():
